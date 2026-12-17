@@ -614,7 +614,7 @@ function Weed.Page:Label(Text, LayoutOrder)
 		Text = "",
 		LayoutOrder = _layoutorder,
 	})
-	inst("Frame", {Parent = _row,
+	local _2 = inst("Frame", {Parent = _row,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = Color3.fromRGB(5, 101, 255),
 		BorderColor3 = Color3.fromRGB(0, 0, 0),
@@ -640,6 +640,9 @@ function Weed.Page:Label(Text, LayoutOrder)
 		PaddingLeft = UDim.new(0, 9),
 		PaddingRight = UDim.new(0, 9),
 	})
+	ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+		_2.BackgroundColor3 = ScreenGui:GetAttribute("AccentColor")
+	end)
 end
 
 function Weed.Page:Notify(Settings)
