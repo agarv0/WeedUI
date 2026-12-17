@@ -1,4 +1,5 @@
 if not game:IsLoaded() then game.Loaded:Wait() end
+local WeedUIandAGARWAREDiscord = "https://discord.gg/cE2A9McBzH"
 print("WeedUI by agarv")
 
 local cloneref = (cloneref or clonereference or function(instance: any)
@@ -94,6 +95,9 @@ local Weed = {
 	Window = {},
 	Page = {},
 }
+ScreenGui:SetAttribute("AccentColor", Weed.AccentColor)
+ScreenGui:SetAttribute("madebyagarv", "WeedUI")
+
 Weed.Window.__index = Weed.Window
 Weed.Page.__index = Weed.Page
 
@@ -127,6 +131,11 @@ function Weed:CreateWindow(Settings)
 	_____i = true
 	local _title = Settings and Settings.Title or "WeedUI"
 	local _version = Settings and Settings.Version or "v1.0"
+	local _accentcolor = Settings and Settings.AccentColor or Color3.fromRGB(5, 101, 255)
+	if _accentcolor ~= Weed.AccentColor then
+		ScreenGui:SetAttribute("AccentColor", _accentcolor)
+		Weed.AccentColor = _accentcolor
+	end
 	do
 		local frame = inst("Frame", {
 			Parent = ScreenGui,
@@ -140,6 +149,7 @@ function Weed:CreateWindow(Settings)
 			Draggable = true,
 			Active = true,
 		})
+		insts.frame = frame
 		local main = inst("CanvasGroup", {
 			Parent = frame,
 			BackgroundColor3 = Weed.BackgroundColor,
@@ -160,6 +170,7 @@ function Weed:CreateWindow(Settings)
 		local topbar = accentfadeefx:Clone()
 		topbar.Parent = main
 		topbar.Size = UDim2.new(1, 0, 0, 20)
+		insts.TopBar = topbar
 		insts.PageCounter = inst("TextLabel", {Parent = topbar,
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			BackgroundTransparency = 1,
@@ -206,6 +217,7 @@ function Weed:CreateWindow(Settings)
 		bottombar.Parent = main
 		bottombar.Size = UDim2.new(1, 0, 0, 20)
 		bottombar.Position = UDim2.new(0, 0, 1, -20)
+		insts.BottomBar = bottombar
 		
 		local bb1 = inst("TextButton", {Parent = bottombar,
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
@@ -302,14 +314,14 @@ function Weed:CreateWindow(Settings)
 				if Input.UserInputType == Enum.UserInputType.MouseMovement then
 					local Delta = Vector2.new(Input.Position.X - DragStart.X, Input.Position.Y - DragStart.Y)
 					local Scale = GetScale()
-					local NewX = math.max(320, StartSize.X + Delta.X / Scale)
-					local NewY = math.max(95, StartSize.Y + Delta.Y / Scale)
+					local NewX = math.max(40, StartSize.X + Delta.X / Scale)
+					local NewY = math.max(40, StartSize.Y + Delta.Y / Scale)
 					frame.Size = UDim2.new(frame.Size.X.Scale, NewX, frame.Size.Y.Scale, NewY)
 				elseif Input.UserInputType == Enum.UserInputType.Touch and Input == DragInput then
 					local Delta = Vector2.new(Input.Position.X - DragStart.X, Input.Position.Y - DragStart.Y)
 					local Scale = GetScale()
-					local NewX = math.max(320, StartSize.X + Delta.X / Scale)
-					local NewY = math.max(95, StartSize.Y + Delta.Y / Scale)
+					local NewX = math.max(40, StartSize.X + Delta.X / Scale)
+					local NewY = math.max(40, StartSize.Y + Delta.Y / Scale)
 					frame.Size = UDim2.new(frame.Size.X.Scale, NewX, frame.Size.Y.Scale, NewY)
 				end
 			end)
@@ -394,6 +406,11 @@ function Weed:devCreateRow(Parent)
 	end)
 	_row.MouseLeave:Connect(function()
 		_row:FindFirstChild("HJGDFHUDFGIU"):Destroy()
+	end)
+	ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+		if _row:FindFirstChild("HJGDFHUDFGIU") then
+			_row:FindFirstChild("HJGDFHUDFGIU").BackgroundColor3 = ScreenGui:GetAttribute("AccentColor")
+		end
 	end)
 	local rightsidefolder = inst("Frame", {Parent = _row,
 		BackgroundTransparency = 1,
@@ -639,6 +656,33 @@ function Weed.Page:Notify(Settings)
 			Icon = _icon,
 		})
 	end)
+end
+
+function Weed.Page:Discord()
+	return WeedUIandAGARWAREDiscord
+end
+
+function Weed.Page:SetAccentColor(Color)
+	ScreenGui:SetAttribute("AccentColor", Color)
+end
+
+ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+	Weed.AccentColor = ScreenGui:GetAttribute("AccentColor")
+	accentfadeefx.BackgroundColor3 = Weed.AccentColor
+	insts.TopBar.BackgroundColor3 = Weed.AccentColor
+	insts.BottomBar.BackgroundColor3 = Weed.AccentColor
+end)
+
+if IsStudio then
+	local Window = Weed:CreateWindow({
+		AccentColor = Color3.fromRGB(255, 255, 255),
+	})
+	Window:Button({
+		Text = "Change Color",
+		Callback = function()
+			Window:SetAccentColor(Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255)))
+		end
+	})
 end
 
 return Weed
