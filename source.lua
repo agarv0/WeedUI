@@ -553,6 +553,12 @@ function Weed.Page:Toggle(Settings)
 		_toggle()
 	end
 	if _fireoninit then task.spawn(_callback, _state) end
+	
+	ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+		if _state then
+			_toggleframe.BackgroundColor3 = ScreenGui:GetAttribute("AccentColor")
+		end
+	end)
 	return ToggleAPI
 end
 
