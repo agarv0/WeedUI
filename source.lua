@@ -1,0 +1,575 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+print("WeedUI by agarv")
+
+local cloneref = (cloneref or clonereference or function(instance: any)
+	return instance
+end)
+local RunService = cloneref(game:GetService("RunService"))
+local IsStudio = RunService:IsStudio()
+local Workspace = cloneref(game:GetService("Workspace"))   
+local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
+local StarterGui = cloneref(game:GetService("StarterGui"))
+local GuiService = cloneref(game:GetService("GuiService"))
+local Players = cloneref(game:GetService("Players"))
+local SoundService = cloneref(game:GetService("SoundService"))
+local UserInputService = cloneref(game:GetService("UserInputService"))
+local TextService = cloneref(game:GetService("TextService"))
+local Teams = cloneref(game:GetService("Teams"))
+local TweenService = cloneref(game:GetService("TweenService"))
+local MarketplaceService = cloneref(game:GetService("MarketplaceService"))
+local HttpService = cloneref(game:GetService("HttpService"))
+local Lighting = cloneref(game:GetService("Lighting"))
+local LocalizationService = cloneref(game:GetService("LocalizationService"))
+local RbxAnalyticsService = cloneref(game:GetService("RbxAnalyticsService"))
+local TextChatService = cloneref(game:GetService("TextChatService"))
+
+local LocalPlayer = Players.LocalPlayer or Players.PlayerAdded:Wait()
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HRP = Character:WaitForChild("HumanoidRootPart")
+local Humanoid = Character:WaitForChild("Humanoid")
+
+LocalPlayer.CharacterAdded:Connect(function(NewCharacter)
+	Character = NewCharacter
+	HRP = NewCharacter:WaitForChild("HumanoidRootPart")
+	Humanoid = NewCharacter:WaitForChild("Humanoid")
+end)
+
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local CoreGui = cloneref(game:GetService("CoreGui"))
+
+local function inst(class, prop, extras)
+	local obj = Instance.new(class)
+	for Properity, Value in prop do
+		obj[Properity] = Value
+	end
+	local objname = obj.Name
+	if extras and extras.LockName then
+		local _locked = false
+		obj:GetPropertyChangedSignal("Name"):Connect(function()
+			if _locked then return end
+			_locked = true
+			obj.Name = objname
+			_locked = false
+		end)
+	end
+	return obj
+end
+local function ProtectGui(Gui)
+	if protectgui then
+		protectgui(Gui)
+	elseif syn and syn.protect_gui then
+		syn.protect_gui(Gui)
+	end
+	local ok = pcall(function()
+		Gui.Parent = CoreGui:FindFirstChild("RobloxGui") or CoreGui
+	end)
+	if not ok then
+		Gui.Parent = PlayerGui
+	end
+end
+local ScreenGui = inst("ScreenGui", {
+	DisplayOrder = 2147483647,
+	IgnoreGuiInset = true,
+	ResetOnSpawn = false,
+	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+})
+ProtectGui(ScreenGui)
+
+local Weed = {
+	FontColor = Color3.fromRGB(255, 255, 255),
+	BackgroundColor = Color3.fromRGB(20, 20, 20),
+	AccentColor = Color3.fromRGB(5, 101, 255),
+
+	Black = Color3.new(0, 0, 0),
+	Font = Enum.Font.Oswald,
+	FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+
+	ScreenGui = ScreenGui,
+	
+	Window = {},
+	Page = {},
+}
+Weed.Window.__index = Weed.Window
+Weed.Page.__index = Weed.Page
+
+
+
+
+
+local accentfadeefx = inst("Frame", {
+	BackgroundColor3 = Weed.AccentColor,
+	BorderColor3 = Color3.fromRGB(0, 0, 0),
+	BorderSizePixel = 0,
+	Size = UDim2.new(1, 0, 1, 0),
+	ZIndex = -999999999,
+})
+do local _1 = inst("Frame", {Parent = accentfadeefx,
+	BackgroundColor3 = Weed.AccentColor,
+	BorderColor3 = Color3.fromRGB(0, 0, 0),
+	BorderSizePixel = 0,
+	Size = UDim2.new(1, 0, 1, 0),
+	ZIndex = -999999999,
+})
+inst("UIGradient", {Parent = _1,
+	Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)), ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0))}),
+	Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1, 0), NumberSequenceKeypoint.new(1, 0.375, 0)}),
+}) end
+
+local _____i = false
+local insts = {}
+function Weed:CreateWindow(Settings)
+	if _____i then return end
+	_____i = true
+	local _title = Settings and Settings.Title or "WeedUI"
+	local _version = Settings and Settings.Version or "v1.0"
+	do
+		local frame = inst("Frame", {
+			Parent = ScreenGui,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(0, 193, 0, 249),
+			Draggable = true,
+			Active = true,
+		})
+		local main = inst("CanvasGroup", {
+			Parent = frame,
+			BackgroundColor3 = Weed.BackgroundColor,
+			BackgroundTransparency = 0,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, 0, 1, 0),
+		})
+		inst("UICorner", {
+			Parent = main,
+			CornerRadius = UDim.new(0, 5),
+		})
+		inst("UIShadow", {
+			Parent = main,
+			BlurRadius = UDim.new(0, 10),
+			Transparency = 0.7,
+		})
+		local topbar = accentfadeefx:Clone()
+		topbar.Parent = main
+		topbar.Size = UDim2.new(1, 0, 0, 20)
+		insts.PageCounter = inst("TextLabel", {Parent = topbar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			LayoutOrder = 1,
+			Position = UDim2.new(0, -7, 0, 0),
+			Size = UDim2.new(1, 0, 1, 0),
+			Text = "",
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Right,
+		})
+		inst("TextLabel", {Parent = topbar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 1, 0),
+			Text = _title,
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 16,
+		})
+		inst("TextLabel", {Parent = topbar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			LayoutOrder = 1,
+			Position = UDim2.new(0, 7, 0, 0),
+			Size = UDim2.new(1, 0, 1, 0),
+			Text = _version,
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 16,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+		
+		
+		local bottombar = accentfadeefx:Clone()
+		bottombar.Parent = main
+		bottombar.Size = UDim2.new(1, 0, 0, 20)
+		bottombar.Position = UDim2.new(0, 0, 1, -20)
+		
+		local bb1 = inst("TextButton", {Parent = bottombar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			Size = UDim2.new(0, 20, 0, 20),
+			Text = "",
+			TextColor3 = Color3.fromRGB(0, 0, 0),
+			TextSize = 14,
+			TextTransparency = 1,
+		})
+		insts.PageBack = bb1
+		insts.PageBackImage = inst("ImageLabel", {Parent = bb1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Image = "rbxassetid://129113930144228",
+			ImageTransparency = 0.5,
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(1, -8, 1, -8),
+		})
+		local bb2 = inst("TextButton", {Parent = bottombar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			Position = UDim2.new(1, -20, 0, 0),
+			Size = UDim2.new(0, 20, 0, 20),
+			Text = "",
+			TextColor3 = Color3.fromRGB(0, 0, 0),
+			TextSize = 14,
+			TextTransparency = 1,
+		})
+		inst("ImageLabel", {Parent = bb2,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Image = "rbxassetid://10734899164",
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Rotation = 90,
+			Size = UDim2.new(1, -4, 1, -4),
+		})
+		insts.PageText = inst("TextLabel", {Parent = bottombar,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 1, 0),
+			Text = "Main",
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 14,
+		})
+		insts.PageFolder = inst("Folder", {Parent = main})
+		local _rootpage = setmetatable({Frame = Weed:devCreatePage(), Name = "Main"}, Weed.Page)
+		insts.PageStack = {}
+		Weed:devOpenPage(_rootpage)
+		insts.PageBack.MouseButton1Click:Connect(function()
+			Weed:devBackPage()
+		end)
+		return _rootpage
+	end
+end
+
+function Weed:devCreateLabel(Inst, Settings)
+	local _image = Settings and Settings.Image
+	local _text = Settings and Settings.Text
+	local _Label = {}
+	
+	local _folder = inst("Frame", {Parent = Inst,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 1, 0),
+	})
+	inst("UIListLayout", {Parent = _folder,
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+	if _image then
+		local _1 = inst("Frame", {Parent = _folder,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			LayoutOrder = -1,
+			Size = UDim2.new(0, 20, 1, 0),
+		})
+		inst("ImageLabel", {Parent = _1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Image = _image,
+			Position = UDim2.new(0.5, 6, 0.5, 0),
+			Size = UDim2.new(1, -5, 1, -8),
+		})
+	end
+	if _text then
+		local _2 = inst("TextLabel", {Parent = _folder,
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			FontFace = Weed.FontFace,
+			Size = UDim2.new(0, 0, 1, 0),
+			Text = _text,
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+		inst("UIPadding", {Parent = _2,
+			PaddingLeft = UDim.new(0, 10),
+		})
+	end
+	return _Label
+end
+function Weed:devCreateRow(Parent)
+	local _row = inst("TextButton", {Parent = Parent,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 20),
+		Text = "",
+		TextTransparency = 1,
+	})
+	_row.MouseEnter:Connect(function()
+		local _1 = accentfadeefx:Clone()
+		_1.Parent = _row
+		_1.Name = "HJGDFHUDFGIU"
+	end)
+	_row.MouseLeave:Connect(function()
+		_row:FindFirstChild("HJGDFHUDFGIU"):Destroy()
+	end)
+	local rightsidefolder = inst("Frame", {Parent = _row,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 1, 0),
+	})
+	inst("UIListLayout", {Parent = rightsidefolder,
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Right,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+	Weed:devUpdateCounter()
+	return _row, rightsidefolder
+end
+
+function Weed:devCreatePage()
+	local _page = inst("ScrollingFrame", {Parent = insts.PageFolder,
+		Active = true,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		Position = UDim2.new(0, 0, 0, 20),
+		ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0),
+		ScrollBarThickness = 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Size = UDim2.new(1, 0, 1, -40),
+		Visible = false,
+	})
+	inst("UIListLayout", {Parent = _page,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+	return _page
+end
+
+
+
+
+
+
+
+
+function Weed:devUpdateCounter()
+	local _stack = insts.PageStack
+	local _top = _stack and _stack[#_stack]
+	if not _top then return end
+	local _count = 0
+	for _, _child in pairs(_top.Frame:GetChildren()) do
+		if _child:IsA("TextButton") then
+			_count = _count + 1
+		end
+	end
+	insts.PageCounter.Text = tostring(_count)
+end
+
+function Weed:devOpenPage(PageObject)
+	local _stack = insts.PageStack
+	local _top = _stack[#_stack]
+	if _top then
+		_top.Frame.Visible = false
+	end
+	_stack[#_stack + 1] = PageObject
+	PageObject.Frame.Visible = true
+	insts.PageText.Text = PageObject.Name
+	Weed:devUpdateCounter()
+	insts.PageBackImage.ImageTransparency = #_stack > 1 and 0 or 0.5
+end
+
+function Weed:devBackPage()
+	local _stack = insts.PageStack
+	if #_stack <= 1 then return end
+	_stack[#_stack].Frame.Visible = false
+	_stack[#_stack] = nil
+	local _top = _stack[#_stack]
+	_top.Frame.Visible = true
+	insts.PageText.Text = _top.Name
+	Weed:devUpdateCounter()
+	insts.PageBackImage.ImageTransparency = #_stack > 1 and 0 or 0.5
+end
+
+function Weed.Page:Toggle(Settings)
+	local _row, _right = Weed:devCreateRow(self.Frame)
+	Weed:devCreateLabel(_row, Settings)
+	
+	local _text = Settings and Settings.Text or false
+	local _image = Settings and Settings.Image or false
+	local _callback = Settings and Settings.Callback or function() end
+	local _default = Settings and Settings.Default or false
+	local _state = _default
+	local _fireoninit = Settings and Settings.FireOnInit ~= false
+	
+	local _1 = inst("Frame", {Parent = _right,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 35, 0, 20),
+	})
+	local _toggleframe = inst("Frame", {Parent = _1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(70, 70, 70),
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(1, -14, 1, -10),
+	})
+	inst("UICorner", {Parent = _toggleframe,
+		CornerRadius = UDim.new(1, 0),
+	})
+	
+	local function _applystate()
+		_toggleframe.BackgroundColor3 = _state and Weed.AccentColor or Color3.fromRGB(70, 70, 70)
+	end
+	local function _toggle()
+		_state = not _state
+		_applystate()
+		task.spawn(_callback, _state)
+	end
+	_applystate()
+	_row.MouseButton1Click:Connect(_toggle)
+	
+	local ToggleAPI = {}
+	ToggleAPI.Element = "Toggle"
+	function ToggleAPI:Get()
+		return _state
+	end
+	function ToggleAPI:OnChanged(Fn)
+		local _original = _callback
+		_callback = function(State)
+			task.spawn(_original, _state)
+			task.spawn(Fn, _state)
+		end
+	end
+	function ToggleAPI:SetState(State, Silent)
+		_state = State
+		_applystate()
+		if not Silent then task.spawn(_callback, _state) end
+	end
+	function ToggleAPI:Toggle()
+		_toggle()
+	end
+	if _fireoninit then task.spawn(_callback, _state) end
+	return ToggleAPI
+end
+
+function Weed.Page:Button(Settings)
+	local _row = Weed:devCreateRow(self.Frame)
+	Weed:devCreateLabel(_row, Settings)
+
+	local _text = Settings and Settings.Text or false
+	local _image = Settings and Settings.Image or false
+	local _callback = Settings and Settings.Callback or function() end
+	
+	_row.MouseButton1Click:Connect(function()
+		task.spawn(_callback)
+	end)
+end
+
+function Weed.Page:Page(Settings)
+	local _row, _right = Weed:devCreateRow(self.Frame)
+	Weed:devCreateLabel(_row, Settings)
+
+	local _text = Settings and Settings.Text or false
+	local _image = Settings and Settings.Image or false
+	
+	local _pageobject = setmetatable({Frame = Weed:devCreatePage(), Name = _text or "Page"}, Weed.Page)
+	
+	local _1 = inst("Frame", {Parent = _right,
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 20, 0, 20),
+	})
+	inst("ImageLabel", {Parent = _1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Image = "rbxassetid://129113930144228",
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Rotation = 180,
+		Size = UDim2.new(1, -10, 1, -10),
+	})
+
+	_row.MouseButton1Click:Connect(function()
+		Weed:devOpenPage(_pageobject)
+	end)
+	return _pageobject
+end
+
+function Weed.Page:Label(Settings)
+	local _text = Settings and Settings.Text or ""
+	local _row = inst("TextButton", {Parent = self.Frame,
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 20),
+		Text = "",
+	})
+	inst("Frame", {Parent = _row,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(5, 101, 255),
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(1, -26, 0, 2),
+		ZIndex = -1,
+	})
+	local _1 = inst("TextLabel", {Parent = _row,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Color3.fromRGB(20, 20, 20),
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(0, 0, 0, 20),
+		Text = _text,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14,
+	})
+	inst("UIPadding", {Parent = _1,
+		PaddingLeft = UDim.new(0, 9),
+		PaddingRight = UDim.new(0, 9),
+	})
+end
+
+return Weed
