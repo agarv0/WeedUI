@@ -37,6 +37,10 @@ end)
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local CoreGui = cloneref(game:GetService("CoreGui"))
 
+local function GetInset()
+	return GuiService:GetGuiInset()
+end
+
 local function inst(class, prop, extras)
 	local obj = Instance.new(class)
 	for Properity, Value in prop do
@@ -227,7 +231,7 @@ function Weed:CreateWindow(Settings)
 			Position = UDim2.new(0.5, 0, 0.5, 0),
 			Size = UDim2.new(1, -8, 1, -8),
 		})
-		local bb2 = inst("TextButton", {Parent = bottombar,
+		insts.Scale = inst("TextButton", {Parent = bottombar,
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			BackgroundTransparency = 1,
 			BorderColor3 = Color3.fromRGB(0, 0, 0),
@@ -240,7 +244,7 @@ function Weed:CreateWindow(Settings)
 			TextSize = 14,
 			TextTransparency = 1,
 		})
-		inst("ImageLabel", {Parent = bb2,
+		inst("ImageLabel", {Parent = insts.Scale,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			BackgroundTransparency = 1,
@@ -263,6 +267,53 @@ function Weed:CreateWindow(Settings)
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextSize = 14,
 		})
+		do
+			local function GetScale()
+				return 1
+			end
+			local DragInput = nil
+			local DragStart = nil
+			local StartSize = nil
+			insts.Scale.InputBegan:Connect(function(Input)
+				if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
+				if DragInput then return end
+				DragInput = Input
+				DragStart = Vector2.new(Input.Position.X, Input.Position.Y)
+				StartSize = Vector2.new(frame.Size.X.Offset, frame.Size.Y.Offset)
+				local AbsPos = frame.AbsolutePosition
+				local Inset = GetInset()
+				local Scale = GetScale()
+				frame.AnchorPoint = Vector2.new(0, 0)
+				frame.Position = UDim2.new(0, AbsPos.X / Scale, 0, (AbsPos.Y + Inset.Y) / Scale)
+				Input.Changed:Connect(function()
+					if Input.UserInputState == Enum.UserInputState.End and DragInput == Input then
+						local AbsSize = frame.AbsoluteSize
+						local AbsPos2 = frame.AbsolutePosition
+						local Inset2 = GetInset()
+						local Scale2 = GetScale()
+						frame.AnchorPoint = Vector2.new(0.5, 0.5)
+						frame.Position = UDim2.new(0, (AbsPos2.X + AbsSize.X / 2) / Scale2, 0, (AbsPos2.Y + AbsSize.Y / 2 + Inset2.Y) / Scale2)
+						DragInput = nil
+					end
+				end)
+			end)
+			UserInputService.InputChanged:Connect(function(Input)
+				if not DragInput then return end
+				if Input.UserInputType == Enum.UserInputType.MouseMovement then
+					local Delta = Vector2.new(Input.Position.X - DragStart.X, Input.Position.Y - DragStart.Y)
+					local Scale = GetScale()
+					local NewX = math.max(320, StartSize.X + Delta.X / Scale)
+					local NewY = math.max(95, StartSize.Y + Delta.Y / Scale)
+					frame.Size = UDim2.new(frame.Size.X.Scale, NewX, frame.Size.Y.Scale, NewY)
+				elseif Input.UserInputType == Enum.UserInputType.Touch and Input == DragInput then
+					local Delta = Vector2.new(Input.Position.X - DragStart.X, Input.Position.Y - DragStart.Y)
+					local Scale = GetScale()
+					local NewX = math.max(320, StartSize.X + Delta.X / Scale)
+					local NewY = math.max(95, StartSize.Y + Delta.Y / Scale)
+					frame.Size = UDim2.new(frame.Size.X.Scale, NewX, frame.Size.Y.Scale, NewY)
+				end
+			end)
+		end
 		insts.PageFolder = inst("Folder", {Parent = main})
 		local _rootpage = setmetatable({Frame = Weed:devCreatePage(), Name = "Main"}, Weed.Page)
 		insts.PageStack = {}
