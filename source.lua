@@ -535,14 +535,16 @@ function Weed.Page:Page(Settings)
 	return _pageobject
 end
 
-function Weed.Page:Label(Settings)
-	local _text = Settings and Settings.Text or ""
+function Weed.Page:Label(Text, LayoutOrder)
+	local _text = Text or ""
+	local _layoutorder = LayoutOrder or 0
 	local _row = inst("TextButton", {Parent = self.Frame,
 		BackgroundTransparency = 1,
 		BorderColor3 = Color3.fromRGB(0, 0, 0),
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, 0, 0, 20),
 		Text = "",
+		LayoutOrder = _layoutorder,
 	})
 	inst("Frame", {Parent = _row,
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -559,7 +561,7 @@ function Weed.Page:Label(Settings)
 		BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 		BorderColor3 = Color3.fromRGB(0, 0, 0),
 		BorderSizePixel = 0,
-		FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		FontFace = Weed.FontFace,
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		Size = UDim2.new(0, 0, 0, 20),
 		Text = _text,
@@ -570,6 +572,22 @@ function Weed.Page:Label(Settings)
 		PaddingLeft = UDim.new(0, 9),
 		PaddingRight = UDim.new(0, 9),
 	})
+end
+
+function Weed.Page:Notify(Settings)
+	local _title = Settings and Settings.Title or "WeedUI"
+	local _text = Settings and Settings.Text or ""
+	local _duration = Settings and Settings.Duration or 5
+	local _icon = Settings and Settings.Icon
+
+	pcall(function()
+		StarterGui:SetCore("SendNotification", {
+			Title = _title,
+			Text = _text,
+			Duration = _duration,
+			Icon = _icon,
+		})
+	end)
 end
 
 return Weed
