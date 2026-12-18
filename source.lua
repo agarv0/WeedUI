@@ -358,7 +358,7 @@ function Weed:devCreateLabel(Inst, Settings)
 			BorderColor3 = Color3.fromRGB(0, 0, 0),
 			BorderSizePixel = 0,
 			LayoutOrder = -1,
-			Size = UDim2.new(0, 20, 1, 0),
+			Size = UDim2.new(0, 17, 0, 20),
 		})
 		inst("ImageLabel", {Parent = _1,
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -379,7 +379,7 @@ function Weed:devCreateLabel(Inst, Settings)
 			BorderColor3 = Color3.fromRGB(0, 0, 0),
 			BorderSizePixel = 0,
 			FontFace = Weed.FontFace,
-			Size = UDim2.new(0, 0, 1, 0),
+			Size = UDim2.new(0, 0, 0, 20),
 			Text = _text,
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextSize = 14,
@@ -651,6 +651,140 @@ function Weed.Page:Label(Text, LayoutOrder)
 	end)
 end
 
+function Weed.Page:Slider(Settings)
+	local _text = Settings and Settings.Text or ""
+	local _max = Settings and Settings.Max or 100
+	local _min = Settings and Settings.Min or 0
+	local _default = Settings and Settings.Default or 0
+	local _increment = Settings and Settings.Increment or 1
+	local _decimals = Settings and Settings.Decimals or 0
+	local _format = Settings and Settings.Format or "{min}/{max}"
+	local _callback = Settings and Settings.Callback or function() end
+	
+	local __row, __right = Weed:devCreateRow(self.Frame)
+	__row.Size = UDim2.new(1, 0, 0, 40)
+	Weed:devCreateLabel(__row, Settings)
+	local _formatlabel = inst("TextLabel", {Parent = __right,
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		FontFace = Weed.FontFace,
+		Size = UDim2.new(0, 0, 0, 20),
+		Text = "",
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	inst("UIPadding", {Parent = _formatlabel,
+		PaddingRight = UDim.new(0, 10),
+	})
+	local _sliderinput = inst("TextButton", {Parent = __row,
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0.5, 0, 0, 0),
+		Size = UDim2.new(1, -20, 1, 0),
+		TextTransparency = 1,
+	})
+	local _1 = inst("CanvasGroup", {Parent = _sliderinput,
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundColor3 = Color3.fromRGB(70, 70, 70),
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0.5, 0, 0, 25),
+		Size = UDim2.new(1, 0, 0, 7),
+	})
+	inst("UICorner", {Parent = _1,
+		CornerRadius = UDim.new(1, 0),
+	})
+	local _slidercolor = inst("Frame", {Parent = _1,
+		BackgroundColor3 = Weed.AccentColor,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 0, 1, 0),
+	})
+	local _value = _default
+	local _dragging = false
+
+	local function _round(Number)
+		local _snapped = math.floor((Number - _min) / _increment + 0.5) * _increment + _min
+		local _mult = 10 ^ _decimals
+		_snapped = math.floor(_snapped * _mult + 0.5) / _mult
+		return math.clamp(_snapped, _min, _max)
+	end
+	local function _render()
+		local _range = _max - _min
+		local _alpha = _range == 0 and 0 or (_value - _min) / _range
+		_slidercolor.Size = UDim2.new(_alpha, 0, 1, 0)
+		local _replacements = {
+			value = tostring(_value),
+			min = tostring(_min),
+			max = tostring(_max),
+			percent = tostring(math.floor(_alpha * 100 + 0.5)),
+		}
+		_formatlabel.Text = (_format:gsub("{(%w+)}", function(Key)
+			return _replacements[Key]
+		end))
+	end
+	local function _updatefrominput(InputX)
+		local _alpha = math.clamp((InputX - _1.AbsolutePosition.X) / _1.AbsoluteSize.X, 0, 1)
+		local _new = _round(_min + _alpha * (_max - _min))
+		if _new ~= _value then
+			_value = _new
+			_render()
+			task.spawn(_callback, _value)
+		end
+	end
+
+	_value = _round(_value)
+	_render()
+
+	_sliderinput.MouseButton1Down:Connect(function(X)
+		_dragging = true
+		_updatefrominput(X)
+	end)
+	game:GetService("UserInputService").InputChanged:Connect(function(Input)
+		if _dragging and (Input.UserInputType == Enum.UserInputType.MouseMovement or Input.UserInputType == Enum.UserInputType.Touch) then
+			_updatefrominput(Input.Position.X)
+		end
+	end)
+	game:GetService("UserInputService").InputEnded:Connect(function(Input)
+		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+			_dragging = false
+		end
+	end)
+
+	local SliderAPI = {}
+	SliderAPI.Element = "Slider"
+	function SliderAPI:Get()
+		return _value
+	end
+	function SliderAPI:OnChanged(Fn)
+		local _original = _callback
+		_callback = function(Value)
+			task.spawn(_original, _value)
+			task.spawn(Fn, _value)
+		end
+	end
+	function SliderAPI:Set(Value, Min, Max)
+		_min = Min or _min
+		_max = Max or _max
+		_value = _round(Value)
+		_render()
+		task.spawn(_callback, _value)
+	end
+
+	ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+		_slidercolor.BackgroundColor3 = ScreenGui:GetAttribute("AccentColor")
+	end)
+	return SliderAPI
+end
+
+
+
 function Weed.Page:Notify(Settings)
 	local _title = Settings and Settings.Title or "WeedUI"
 	local _text = Settings and Settings.Text or ""
@@ -684,12 +818,24 @@ end)
 
 if IsStudio then
 	local Window = Weed:CreateWindow({
-		AccentColor = Color3.fromRGB(255, 255, 255),
+		AccentColor = Color3.fromRGB(255, 47, 220),
 	})
 	Window:Button({
 		Text = "Change Color",
 		Callback = function()
 			Window:SetAccentColor(Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255)))
+		end
+	})
+	Window:Toggle({Text = "Toggle"})
+	Window:Slider({
+		Text = "Slider",
+		Min = 0,
+		Max = 100,
+		Format = "{value}/{max} {percent}%",
+		Increment = 1,
+		Decimals = 0,
+		Callback = function(Value)
+			
 		end
 	})
 end
