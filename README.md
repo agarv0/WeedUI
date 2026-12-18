@@ -11,4 +11,4 @@ A small and simple Roblox UI Library inspired by console/GTA mod menus.
 - Fits within phone or small device screen sizes
 
 ## Preview
-<img src="https://imgur.com/a/4Tm7Smd" />
+<img src="https://i.imgur.com/TWB6ls7.png" />
