@@ -1,4 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/agarv0/WeedUI/main/source.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/agarv0/WeedUI/main/Library.lua"))()
 
 local Window = Library:CreateWindow({
     Title = "WeedUI",
