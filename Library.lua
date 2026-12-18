@@ -275,7 +275,7 @@ function Weed:CreateWindow(Settings)
 			FontFace = Weed.FontFace,
 			LayoutOrder = 1,
 			Size = UDim2.new(1, 0, 1, 0),
-			Text = "Main",
+			Text = "None",
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextSize = 14,
 		})
@@ -327,7 +327,7 @@ function Weed:CreateWindow(Settings)
 			end)
 		end
 		insts.PageFolder = inst("Folder", {Parent = main})
-		local _rootpage = setmetatable({Frame = Weed:devCreatePage(), Name = "Main"}, Weed.Page)
+		local _rootpage = setmetatable({Frame = Weed:devCreatePage(), Name = "None"}, Weed.Page)
 		insts.PageStack = {}
 		Weed:devOpenPage(_rootpage)
 		insts.PageBack.MouseButton1Click:Connect(function()
@@ -565,12 +565,12 @@ function Weed.Page:Toggle(Settings)
 	local _row, _right = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 	
-	local _text = Settings and Settings.Text or false
-	local _image = Settings and Settings.Image or false
-	local _callback = Settings and Settings.Callback or function() end
-	local _default = Settings and Settings.Default or false
+	local _text = Settings.Text or false
+	local _image = Settings.Image or false
+	local _callback = Settings.Callback or function() end
+	local _default = Settings.Default or false
 	local _state = _default
-	local _fireoninit = Settings and Settings.FireOnInit ~= false
+	local _fireoninit = Settings.FireOnInit ~= false
 	
 	local _1 = inst("Frame", {Parent = _right,
 		BackgroundTransparency = 1,
@@ -634,9 +634,9 @@ function Weed.Page:Button(Settings)
 	local _row = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 
-	local _text = Settings and Settings.Text or false
-	local _image = Settings and Settings.Image or false
-	local _callback = Settings and Settings.Callback or function() end
+	local _text = Settings.Text or false
+	local _image = Settings.Image or false
+	local _callback = Settings.Callback or function() end
 	
 	_row.MouseButton1Click:Connect(function()
 		task.spawn(_callback)
@@ -647,8 +647,8 @@ function Weed.Page:Page(Settings)
 	local _row, _right = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 
-	local _text = Settings and Settings.Text or false
-	local _image = Settings and Settings.Image or false
+	local _text = Settings.Text or false
+	local _image = Settings.Image or false
 	
 	local _pageobject = setmetatable({Frame = Weed:devCreatePage(), Name = _text or "Page"}, Weed.Page)
 	
@@ -720,14 +720,14 @@ function Weed.Page:Label(Text, LayoutOrder)
 end
 
 function Weed.Page:Slider(Settings)
-	local _text = Settings and Settings.Text or ""
-	local _max = Settings and Settings.Max or 100
-	local _min = Settings and Settings.Min or 0
-	local _default = Settings and Settings.Default or 0
-	local _increment = Settings and Settings.Increment or 1
-	local _decimals = Settings and Settings.Decimals or 0
-	local _format = Settings and Settings.Format or "{min}/{max}"
-	local _callback = Settings and Settings.Callback or function() end
+	local _text = Settings.Text or ""
+	local _max = Settings.Max or 100
+	local _min = Settings.Min or 0
+	local _default = Settings.Default or 0
+	local _increment = Settings.Increment or 1
+	local _decimals = Settings.Decimals or 0
+	local _format = Settings.Format or "{min}/{max}"
+	local _callback = Settings.Callback or function() end
 	
 	local __row, __right = Weed:devCreateRow(self.Frame, Settings)
 	__row.Size = UDim2.new(1, 0, 0, 40)
@@ -851,6 +851,80 @@ function Weed.Page:Slider(Settings)
 	return SliderAPI
 end
 
+function Weed.Page:Input(Settings)
+	local _default = Settings.Default or ""
+	local _placeholder = tostring(Settings.Placeholder) or "..."
+	local _callback = Settings.Callback or function() end
+	local _clearonfocus = Settings.ClearTextOnFocus ~= false
+	local _numeric = Settings.Numeric or false
+	local _maxcharacters = Settings.MaxCharacters or math.huge
+	
+	local __row, __right = Weed:devCreateRow(self.Frame, Settings)
+	__row.Size = UDim2.new(1, 0, 0, 40)
+	Weed:devCreateLabel(__row, Settings)
+	
+	local _textbox = inst("TextBox", {Parent = __row,
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundColor3 = Color3.fromRGB(43, 43, 43),
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		CursorPosition = -1,
+		FontFace = Weed.FontFace,
+		PlaceholderText = _placeholder,
+		Position = UDim2.new(0.5, 0, 0, 22),
+		Size = UDim2.new(1, -20, 0, 12),
+		Text = _default,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = _clearonfocus,
+	})
+	inst("UIPadding", {Parent = _textbox,
+		PaddingLeft = UDim.new(0, 3),
+	})
+	inst("UICorner", {Parent = _textbox,
+		CornerRadius = UDim.new(0, 3),
+	})
+	_textbox:GetPropertyChangedSignal("Text"):Connect(function()
+		if _numeric then
+			local _filtered = _textbox.Text:gsub("[^1234567890]", "")
+			if _filtered ~= _textbox.Text then
+				_textbox.Text = _filtered
+			end
+		end
+		if #_textbox.Text > _maxcharacters then
+			local _cursor = _textbox.CursorPosition
+			local _extra = #_textbox.Text - _maxcharacters
+			if _cursor == -1 then
+				_textbox.Text = _textbox.Text:sub(1, _maxcharacters)
+			else
+				local _cut = math.max(_cursor - 1 - _extra, 0)
+				_textbox.Text = _textbox.Text:sub(1, _cut) .. _textbox.Text:sub(_cursor)
+				_textbox.CursorPosition = _cut + 1
+			end
+		end
+	end)
+	
+	_textbox.FocusLost:Connect(function(EnterPressed)
+		task.spawn(_callback, _textbox.Text)
+	end)
+	local InputAPI = {}
+	function InputAPI:Set(Text)
+		_textbox.Text = Text
+	end
+	function InputAPI:Get()
+		return _textbox.Text
+	end
+	function InputAPI:OnChanged(Fn)
+		local _original = _callback
+		_callback = function(Value)
+			task.spawn(_original, _textbox.Text)
+			task.spawn(Fn, _textbox.Text)
+		end
+	end
+	return InputAPI
+end
+
 function Weed.Page:Text(Settings)
 	local _text = Settings or ""
 	
@@ -860,7 +934,7 @@ function Weed.Page:Text(Settings)
 		BackgroundTransparency = 1,
 		BorderColor3 = Color3.fromRGB(0, 0, 0),
 		BorderSizePixel = 0,
-		FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		FontFace = Weed.FontFace,
 		Size = UDim2.new(1, 0, 0, 0),
 		Text = _text,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -919,29 +993,45 @@ end)
 
 if IsStudio then
 	local Window = Weed:CreateWindow({
-		AccentColor = Color3.fromRGB(255, 47, 220),
+		
 	})
-	Window:Button({
-		Text = "Change Color",
-		Tooltip = "Click or tap to change the accent color of the UI.",
-		Callback = function()
-			Window:SetAccentColor(Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255)))
-		end
+	Window:Label("Example Label")
+	Window:Toggle({
+		Text = "Example Toggle",
+		Tooltip = "This is a tooltip.",
 	})
-	Window:Toggle({Text = "Toggle", Tooltip = "This is a toggle."})
+	Window:Button({Text = "Example Button"})
 	Window:Slider({
-		Text = "Slider",
+		Text = "Example Slider",
 		Min = 0,
 		Max = 100,
-		Format = "{value}/{max} {percent}%",
+		Format = "{value}/{max}",
 		Increment = 1,
 		Decimals = 0,
 		Tooltip = "This is a slider.",
 		Callback = function(Value)
-			
+			print(Value)
 		end
 	})
-	Window:Text("Testing")
+	Window:Page({Text = "Example Page"})
+	Window:Input({
+		Text = "Example Input",
+		Default = "hi",
+		Numeric = false,
+		MaxCharacters = 10,
+		Placeholder = "Type here",
+		Tooltip = "This is an input.",
+		ClearTextOnFocus = false,
+		Callback = function(Value)
+			print(Value)
+		end
+	})
+	
+	Window:Label("More")
+	Window:Page({
+		Text = "Settings",
+		Image = "rbxassetid://137945854328407",
+	})
 end
 
 return Weed
