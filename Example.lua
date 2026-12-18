@@ -5,9 +5,11 @@ local Window = Library:CreateWindow({
     Version = "v1.0",
 	AccentColor = Color3.fromRGB(5, 101, 255),
 })
---[[
+--[[ WINDOW
 Window:SetAccentColor(Color)
 	Changes the UI accent color.
+
+Library.AccentColor = current accent color.
 
 Window:Notify({
 	Title = "WeedUI",
@@ -18,17 +20,17 @@ Window:Notify({
 	Uses StarterGui:SetCore("SendNotification") for notifing.
 ]]
 
-Window:Label("Example Label #1")
+Window:Label("Example Label")
 
 local Toggle = Window:Toggle({
-    Text = "Exmaple Toggle #1",
+    Text = "Exmaple Toggle",
 	Toggle = "This is a tooltip.",
 	Default = false,
 	Callback = function(State)
 		print(State)
 	end
 })
---[[
+--[[ TOGGLE
 Toggle:Get()
 	Returns the current state (true or false).
 
@@ -47,7 +49,7 @@ Toggle:OnChanged(function(State)
 end)
 ]]
 Window:Button({
-	Text = "Example Button #1",
+	Text = "Example Button",
 	Callback = function()
 		Window:Notify({
 			Title = "Notifcation",
@@ -56,9 +58,49 @@ Window:Button({
 		})
 	end
 })
+--[[ BUTTON
+None yet.
+]]
+
+local Slider = Window:Slider({
+	Text = "Example Slider",
+	Min = 0,
+	Max = 100,
+	Default = 0,
+	Format = "{value}/{max}",
+	Increment = 1,
+	Decimals = 0,
+	Callback = function(Value)
+	end
+})
+--[[ SLIDER
+Format placeholders (used inside the Format string)
+	{value} - The current value of the slider.
+	{min} - The minimum value of the slider.
+	{max} - The maximum value of a slider.
+	{percent} - How full the slider is as a percentage. (0 to 100)
+
+Slider:Get()
+	Returns the current value of the slider.
+
+Slider:Set(Value, Min, Max)
+	Sets the slider to Value, snapped to the Increment and Decimals of the slider.
+	Min and Max are optional. If left out, the current Min and Max are kept.
+	The callback fires after the value is set.
+
+Slider:OnChanged(Fn)
+	Adds onto the callback. Fn(Value) fires when the value of the slider changes.
+EXAMPLE:
+Slider:OnChanged(function(Value)
+	print(Value)
+end)
+]]
+
+
+
 
 local Page = Window:Page({
-	Text = "Example Page #1",
+	Text = "Example Page",
 })
 
 Window:Label("More")
@@ -69,6 +111,13 @@ Window:Button({
 	Callback = function()
 		setclipboard(Window:Discord())
 		Window:Notify({Title = "Copied to clipboard", Text = Window:Discord()})
+	end
+})
+
+Window:Button({
+	Text = "Change Accent Color",
+	Callback = function()
+		Window:SetAccentColor(Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255)))
 	end
 })
 
