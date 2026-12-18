@@ -116,6 +116,13 @@ local Page = Window:Page({
 	Text = "Example Page",
 })
 
+local Text1 = Window:Text("Example Text") -- For comments and stuff.
+--[[ TEXT
+Text1:Set(NewText)
+	Changes the text to NewText
+]]
+
+
 Window:Label("More")
 
 Window:Button({
