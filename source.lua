@@ -851,6 +851,39 @@ function Weed.Page:Slider(Settings)
 	return SliderAPI
 end
 
+function Weed.Page:Text(Settings)
+	local _text = Settings or ""
+	
+	local _textlabel = inst("TextLabel", {Parent = self.Frame,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		Size = UDim2.new(1, 0, 0, 0),
+		Text = _text,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14,
+		TextWrapped = true,
+		RichText = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	inst("UIPadding", {Parent = _textlabel,
+		PaddingBottom = UDim.new(0, 3),
+		PaddingLeft = UDim.new(0, 10),
+		PaddingRight = UDim.new(0, 10),
+		PaddingTop = UDim.new(0, 3),
+	})
+	
+	local TextAPI = {}
+	function TextAPI:Set(Text)
+		_textlabel.Text = Text
+	end
+	return TextAPI
+end
+
+
 
 
 function Weed.Page:Notify(Settings)
@@ -908,6 +941,7 @@ if IsStudio then
 			
 		end
 	})
+	Window:Text("Testing")
 end
 
 return Weed
