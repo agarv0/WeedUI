@@ -644,7 +644,7 @@ function Weed.Page:Button(Settings)
 end
 
 function Weed.Page:Page(Settings)
-	local _row, _right = Weed:devCreateRow(self.Frame)
+	local _row, _right = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 
 	local _text = Settings and Settings.Text or false
