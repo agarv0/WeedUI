@@ -336,6 +336,70 @@ function Weed:CreateWindow(Settings)
 		return _rootpage
 	end
 end
+insts.Tooltip = inst("TextLabel", {
+	BackgroundColor3 = Color3.fromRGB(20, 20, 20),
+	BackgroundTransparency = 0.15000000596046448,
+	BorderColor3 = Color3.fromRGB(0, 0, 0),
+	BorderSizePixel = 0,
+	FontFace = Weed.FontFace,
+	Position = UDim2.new(0.626427412033081, 0, 0.4551645815372467, 0),
+	Size = UDim2.new(0, 0, 0, 0),
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	TextSize = 14,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 99999999,
+	AnchorPoint = Vector2.new(0, 1),
+})
+inst("UIPadding", {
+	PaddingBottom = UDim.new(0, 3),
+	PaddingLeft = UDim.new(0, 3),
+	PaddingRight = UDim.new(0, 3),
+	PaddingTop = UDim.new(0, 3),
+})
+function Weed:devAttachTooltip(Button, Message)
+	local function _updatesize(_textlabel)
+		local _params = Instance.new("GetTextBoundsParams")
+		_params.Text = _textlabel.Text
+		_params.Font = _textlabel.FontFace
+		_params.Size = _textlabel.TextSize
+		_params.Width = 150 - (3 * 2)
+		_params.RichText = _textlabel.RichText
+
+		local _success, _bounds = pcall(function()
+			return TextService:GetTextBoundsAsync(_params)
+		end)
+		if not _success then return end
+
+		_textlabel.Size = UDim2.new(0, _bounds.X + (3 * 2), 0, _bounds.Y + (3 * 2))
+	end
+	local _tooltip = false
+	local _follow = false
+	local function _move()
+		if not _tooltip then return end
+		local _mouse = UserInputService:GetMouseLocation()
+		local _inset = GuiService:GetGuiInset()
+		_tooltip.Position = UDim2.fromOffset(_mouse.X - _inset.X, _mouse.Y)
+	end
+	Button.MouseEnter:Connect(function()
+		_tooltip = insts.Tooltip:Clone()
+		_tooltip.Text = tostring(Message)
+		_updatesize(_tooltip)
+		_move()
+		_tooltip.Parent = ScreenGui
+		_follow = RunService.RenderStepped:Connect(_move)
+	end)
+	Button.MouseLeave:Connect(function()
+		if _follow then
+			_follow:Disconnect()
+			_follow = false
+		end
+		if _tooltip then
+			_tooltip:Destroy()
+			_tooltip = false
+		end
+	end)
+end
 
 function Weed:devCreateLabel(Inst, Settings)
 	local _image = Settings and Settings.Image
@@ -391,7 +455,8 @@ function Weed:devCreateLabel(Inst, Settings)
 	end
 	return _Label
 end
-function Weed:devCreateRow(Parent)
+function Weed:devCreateRow(Parent, Settings)
+	local _tooltip = Settings and Settings.Tooltip or false
 	local _row = inst("TextButton", {Parent = Parent,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -422,6 +487,9 @@ function Weed:devCreateRow(Parent)
 		HorizontalAlignment = Enum.HorizontalAlignment.Right,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	})
+	if _tooltip then
+		Weed:devAttachTooltip(_row, _tooltip)
+	end
 	Weed:devUpdateCounter()
 	return _row, rightsidefolder
 end
@@ -494,7 +562,7 @@ function Weed:devBackPage()
 end
 
 function Weed.Page:Toggle(Settings)
-	local _row, _right = Weed:devCreateRow(self.Frame)
+	local _row, _right = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 	
 	local _text = Settings and Settings.Text or false
@@ -563,7 +631,7 @@ function Weed.Page:Toggle(Settings)
 end
 
 function Weed.Page:Button(Settings)
-	local _row = Weed:devCreateRow(self.Frame)
+	local _row = Weed:devCreateRow(self.Frame, Settings)
 	Weed:devCreateLabel(_row, Settings)
 
 	local _text = Settings and Settings.Text or false
@@ -661,7 +729,7 @@ function Weed.Page:Slider(Settings)
 	local _format = Settings and Settings.Format or "{min}/{max}"
 	local _callback = Settings and Settings.Callback or function() end
 	
-	local __row, __right = Weed:devCreateRow(self.Frame)
+	local __row, __right = Weed:devCreateRow(self.Frame, Settings)
 	__row.Size = UDim2.new(1, 0, 0, 40)
 	Weed:devCreateLabel(__row, Settings)
 	local _formatlabel = inst("TextLabel", {Parent = __right,
@@ -746,12 +814,12 @@ function Weed.Page:Slider(Settings)
 		_dragging = true
 		_updatefrominput(X)
 	end)
-	game:GetService("UserInputService").InputChanged:Connect(function(Input)
+	UserInputService.InputChanged:Connect(function(Input)
 		if _dragging and (Input.UserInputType == Enum.UserInputType.MouseMovement or Input.UserInputType == Enum.UserInputType.Touch) then
 			_updatefrominput(Input.Position.X)
 		end
 	end)
-	game:GetService("UserInputService").InputEnded:Connect(function(Input)
+	UserInputService.InputEnded:Connect(function(Input)
 		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
 			_dragging = false
 		end
@@ -822,11 +890,12 @@ if IsStudio then
 	})
 	Window:Button({
 		Text = "Change Color",
+		Tooltip = "Click or tap to change the accent color of the UI.",
 		Callback = function()
 			Window:SetAccentColor(Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255)))
 		end
 	})
-	Window:Toggle({Text = "Toggle"})
+	Window:Toggle({Text = "Toggle", Tooltip = "This is a toggle."})
 	Window:Slider({
 		Text = "Slider",
 		Min = 0,
@@ -834,6 +903,7 @@ if IsStudio then
 		Format = "{value}/{max} {percent}%",
 		Increment = 1,
 		Decimals = 0,
+		Tooltip = "This is a slider.",
 		Callback = function(Value)
 			
 		end
