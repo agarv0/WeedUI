@@ -4,12 +4,15 @@ local Window = Library:CreateWindow({
     Title = "WeedUI",
     Version = "v1.0",
 	AccentColor = Color3.fromRGB(5, 101, 255),
+	ConfigFolder = "WeedUI"
 })
+-- Library.AccentColor = current accent color.
 --[[ WINDOW
+	ConfigFolder - Name of the folder used in the workspace to store configs.
+		Fallbacks to Title if empty, errors if characters aren't valid in file names.
+
 Window:SetAccentColor(Color)
 	Changes the UI accent color.
-
-Library.AccentColor = current accent color.
 
 Window:Notify({
 	Title = "WeedUI",
@@ -17,14 +20,21 @@ Window:Notify({
 	Duration = 5, -- (optional)
 	Icon = "rbxassetid://0", -- (optional)
 })
-	Uses StarterGui:SetCore("SendNotification") for notifing.
+	Uses StarterGui:SetCore("SendNotification") for notifing. (i would add a custom soon)
+
+Config functions:
+	Window:LoadConfig(Config)
+	Window:SaveConfig(Name)
+	Window:OverwriteConfig(Config)
+	Window:DeleteConfig(Config)
+	Window:SetAutoload(Config) -- Set to 'nil' to delete.
 ]]
 
 Window:Label("Example Label")
 
 local Toggle = Window:Toggle({
     Text = "Exmaple Toggle",
-	Toggle = "This is a tooltip.",
+	Tooltip = "This is a tooltip.", -- You can use tooltip for everything.
 	Default = false,
 	Callback = function(State)
 		print(State)
@@ -50,6 +60,7 @@ end)
 ]]
 Window:Button({
 	Text = "Example Button",
+	Tooltip = "Click to notify.",
 	Callback = function()
 		Window:Notify({
 			Title = "Notifcation",
@@ -64,6 +75,7 @@ None yet.
 
 local Slider = Window:Slider({
 	Text = "Example Slider",
+	Tooltip = "Hold to change the value of the slider.",
 	Min = 0,
 	Max = 100,
 	Default = 0,
@@ -74,7 +86,7 @@ local Slider = Window:Slider({
 	end
 })
 --[[ SLIDER
-Format placeholders (used inside the Format string)
+Format placeholders (used inside the Format string):
 	{value} - The current value of the slider.
 	{min} - The minimum value of the slider.
 	{max} - The maximum value of a slider.
@@ -100,6 +112,7 @@ end)
 
 
 local Page = Window:Page({
+	Tooltip = "Click to enter the page.",
 	Text = "Example Page",
 })
 
@@ -108,6 +121,7 @@ Window:Label("More")
 Window:Button({
 	Text = "Join Discord Server",
 	Image = "rbxassetid://75871011309830",
+	Tooltip = "Copy to clipboard.",
 	Callback = function()
 		setclipboard(Window:Discord())
 		Window:Notify({Title = "Copied to clipboard", Text = Window:Discord()})
