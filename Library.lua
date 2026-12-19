@@ -570,7 +570,7 @@ function Weed.Page:Toggle(Settings)
 	local _callback = Settings.Callback or function() end
 	local _default = Settings.Default or false
 	local _state = _default
-	local _fireoninit = Settings.FireOnInit ~= false
+	local _fireoninit = Settings.LoadOnInit ~= false
 	
 	local _1 = inst("Frame", {Parent = _right,
 		BackgroundTransparency = 1,
