@@ -383,7 +383,7 @@ function Weed:devAttachTooltip(Button, Message)
 	end
 	Button.MouseEnter:Connect(function()
 		_tooltip = insts.Tooltip:Clone()
-		_tooltip.Text = tostring(Message)
+		_tooltip.Text = "  "..tostring(Message)
 		_updatesize(_tooltip)
 		_move()
 		_tooltip.Parent = ScreenGui
@@ -925,6 +925,303 @@ function Weed.Page:Input(Settings)
 	return InputAPI
 end
 
+function Weed.Page:Dropdown(Settings)
+	local _searchable = Settings.Searchable == true
+	local _multi = Settings.Multi == true
+	local _default = Settings.Default or {}
+	if type(_default) == "string" then
+		_default = {_default}
+	end
+	local _selected = {}
+	for _, _option in ipairs(_default) do
+		_selected[_option] = true
+		if not _multi then break end
+	end
+	local _options = Settings.Options or {}
+	local _callback = Settings.Callback or function() end
+	
+	local _open = false
+	local _dropdown = false
+	local _connection = false
+	local _visuals = {}
+
+	local function _getvalue()
+		if not _multi then
+			for _, _option in ipairs(_options) do
+				if _selected[_option] then return _option end
+			end
+			return nil
+		end
+		local _list = {}
+		for _, _option in ipairs(_options) do
+			if _selected[_option] then
+				_list[#_list + 1] = _option
+			end
+		end
+		return _list
+	end
+	local function _close()
+		if _connection then
+			_connection:Disconnect()
+			_connection = false
+		end
+		if _dropdown then
+			_dropdown:Destroy()
+			_dropdown = false
+		end
+		_visuals = {}
+		_open = false
+	end
+	
+	local __row, __right = Weed:devCreateRow(self.Frame, Settings)
+	Weed:devCreateLabel(__row, Settings)
+	
+	local _1 = inst("Frame", {Parent = __right,
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 20, 0, 20),
+	})
+	local _2 = inst("ImageLabel", {Parent = _1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 1,
+		BorderColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		Image = "rbxassetid://78288185895922",
+		ImageTransparency = 0.5,
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Rotation = 90,
+		Size = UDim2.new(1, -10, 1, -10),
+	})
+	
+	local function __updatePos(_1, _2)
+		local _inset = GuiService:GetGuiInset()
+		_1.Position = UDim2.fromOffset(_2.AbsolutePosition.X + _2.AbsoluteSize.X+3, _2.AbsolutePosition.Y + _1.AbsoluteSize.X - 7 - _inset.Y)
+	end
+	__row.MouseButton1Click:Connect(function()
+		if _open then
+			_close()
+			return
+		end
+		_open = true
+		local __dropdown = inst("CanvasGroup", {Parent = ScreenGui,
+			BackgroundColor3 = Color3.fromRGB(20, 20, 20),
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Size = UDim2.new(0, 128, 0, 135),
+			AnchorPoint = Vector2.new(0, 0),
+		})
+		__updatePos(__dropdown, __row)
+		local __follow = __row:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+			__updatePos(__dropdown, __row)
+		end)
+		local __followself = __dropdown:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			__updatePos(__dropdown, __row)
+		end)
+		__dropdown.Destroying:Connect(function()
+			__follow:Disconnect()
+			__followself:Disconnect()
+		end)
+		
+		
+		
+		
+		inst("UICorner", {Parent = __dropdown,
+			CornerRadius = UDim.new(0, 5),
+		})
+		local __1 = inst("Frame", {Parent = __dropdown,
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, 0, 0, 20),
+		})
+		local __searchbar = inst("TextBox", {Parent = __1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(43, 43, 43),
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			ClearTextOnFocus = false,
+			FontFace = Weed.FontFace,
+			PlaceholderColor3 = Color3.fromRGB(127, 127, 127),
+			PlaceholderText = "search...",
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(1, -8, 1, -8),
+			Text = "",
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+		inst("UICorner", {Parent = __searchbar,
+			CornerRadius = UDim.new(0, 3),
+		})
+		inst("UIPadding", {Parent = __searchbar,
+			PaddingLeft = UDim.new(0, 3),
+		})
+		local __scrolling = inst("ScrollingFrame", {Parent = __dropdown,
+			Active = true,
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Color3.fromRGB(5, 101, 255),
+			BackgroundTransparency = 1,
+			BorderColor3 = Color3.fromRGB(0, 0, 0),
+			BorderSizePixel = 0,
+			CanvasSize = UDim2.new(0, 0, 0, 0),
+			Position = UDim2.new(0, 0, 0, 21),
+			ScrollBarImageTransparency = 0.4000000059604645,
+			ScrollBarThickness = 0,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			Size = UDim2.new(1, 0, 1, -21),
+		})
+		inst("UIListLayout", {Parent = __scrolling,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		})
+		_dropdown = __dropdown
+
+		if not _searchable then
+			__1.Visible = false
+			__scrolling.Position = UDim2.new(0, 0, 0, 0)
+			__scrolling.Size = UDim2.new(1, 0, 1, 0)
+		end
+
+		local _buttons = {}
+
+		local function _countbuttons()
+			local _total = 0
+			for _ in pairs(_buttons) do
+				_total = _total + 1
+			end
+			return _total
+		end
+
+		local function _addvisual(Parent)
+			local _effect = accentfadeefx:Clone()
+			_effect.Parent = Parent
+			_effect.Name = "HJGDFHUDFGIU"
+			local _accent = ScreenGui:GetAttributeChangedSignal("AccentColor"):Connect(function()
+				_effect.BackgroundColor3 = ScreenGui:GetAttribute("AccentColor")
+			end)
+			_effect.Destroying:Connect(function()
+				_accent:Disconnect()
+			end)
+			return _effect
+		end
+		local function _setselected(Option, State)
+			_selected[Option] = State or nil
+			if State then
+				if _buttons[Option] and not _visuals[Option] then
+					_visuals[Option] = _addvisual(_buttons[Option])
+				end
+			elseif _visuals[Option] then
+				_visuals[Option]:Destroy()
+				_visuals[Option] = nil
+			end
+		end
+
+		for _, _option in ipairs(_options) do
+			local __Template = inst("TextButton", {Parent = __scrolling,
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = 1,
+				BorderColor3 = Color3.fromRGB(0, 0, 0),
+				BorderSizePixel = 0,
+				FontFace = Weed.FontFace,
+				Size = UDim2.new(1, 10, 0, 20),
+				Text = "",
+				TextColor3 = Color3.fromRGB(255, 255, 255),
+				TextSize = 14,
+				TextTransparency = 1,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+			local __Text = inst("TextLabel", {Parent = __Template,
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = 1,
+				BorderColor3 = Color3.fromRGB(0, 0, 0),
+				BorderSizePixel = 0,
+				FontFace = Weed.FontFace,
+				Size = UDim2.new(1, 0, 1, 0),
+				Text = tostring(_option),
+				TextColor3 = Color3.fromRGB(255, 255, 255),
+				TextSize = 14,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+			inst("UIPadding", {Parent = __Text,
+				PaddingLeft = UDim.new(0, 5),
+			})
+			_buttons[_option] = __Template
+			local _totaloptions = _countbuttons()
+			__dropdown.Size = UDim2.fromOffset(128, _totaloptions >= 6 and 135 or _totaloptions * 20 + (_searchable and 20 or 0))
+			__Template.Destroying:Connect(function()
+				__dropdown.Size = UDim2.fromOffset(128, _totaloptions >= 6 and 135 or _totaloptions * 20 + (_searchable and 20 or 0))
+			end)
+			if _selected[_option] then
+				_visuals[_option] = _addvisual(__Template)
+			end
+
+			__Template.MouseButton1Click:Connect(function()
+				if _multi then
+					_setselected(_option, not _selected[_option])
+				else
+					for _other in pairs(_selected) do
+						_setselected(_other, false)
+					end
+					_setselected(_option, true)
+				end
+				task.spawn(_callback, _getvalue())
+			end)
+		end
+
+		__searchbar:GetPropertyChangedSignal("Text"):Connect(function()
+			local _query = __searchbar.Text:lower()
+			for _option, _button in pairs(_buttons) do
+				_button.Visible = _query == "" or tostring(_option):lower():find(_query, 1, true) ~= nil
+			end
+		end)
+
+		_connection = UserInputService.InputBegan:Connect(function(Input)
+			if Input.UserInputType ~= Enum.UserInputType.MouseButton1 and Input.UserInputType ~= Enum.UserInputType.Touch then return end
+			local _mouse = UserInputService:GetMouseLocation()
+			local _inset = GuiService:GetGuiInset()
+			local _point = _mouse - _inset
+			local _position = __dropdown.AbsolutePosition
+			local _size = __dropdown.AbsoluteSize
+			local _rowposition = __row.AbsolutePosition
+			local _rowsize = __row.AbsoluteSize
+			if _point.X >= _rowposition.X and _point.X <= _rowposition.X + _rowsize.X and _point.Y >= _rowposition.Y and _point.Y <= _rowposition.Y + _rowsize.Y then return end
+			if _point.X >= _position.X and _point.X <= _position.X + _size.X and _point.Y >= _position.Y and _point.Y <= _position.Y + _size.Y then return end
+			_close()
+		end)
+	end)
+
+	local DropdownAPI = {}
+	DropdownAPI.Element = "Dropdown"
+	function DropdownAPI:Get()
+		return _getvalue()
+	end
+	function DropdownAPI:OnChanged(Fn)
+		local _original = _callback
+		_callback = function(Value)
+			task.spawn(_original, Value)
+			task.spawn(Fn, Value)
+		end
+	end
+	function DropdownAPI:Set(Value)
+		_close()
+		_selected = {}
+		if type(Value) == "table" then
+			for _, _option in ipairs(Value) do
+				_selected[_option] = true
+				if not _multi then break end
+			end
+		else
+			_selected[Value] = true
+		end
+		task.spawn(_callback, _getvalue())
+	end
+	return DropdownAPI
+end
+
 function Weed.Page:Text(Settings)
 	local _text = Settings or ""
 	
@@ -996,6 +1293,17 @@ if IsStudio then
 		
 	})
 	Window:Label("Example Label")
+	Window:Dropdown({
+		Text = "Example Dropdown",
+		Multi = false,
+		Options = {"Option #1", "Option #2", "Option #3"},
+		Default = {},
+		Tooltip = "This is a dropdown.",
+		Searchable = false,
+		Callback = function(Selected)
+			print(Selected)
+		end
+	})
 	Window:Toggle({
 		Text = "Example Toggle",
 		Tooltip = "This is a tooltip.",
@@ -1026,11 +1334,28 @@ if IsStudio then
 			print(Value)
 		end
 	})
+	Window:Dropdown({
+		Text = "Example Dropdown #2",
+		Multi = true,
+		Options = {"Option #1", "Option #2", "Option #3", "Option #4", "Option #5",
+			"Option #6", "Option #7", "Option #8", "Option #9", "Option #10"},
+		Default = {},
+		Tooltip = "This is a multi-select & searchable dropdown.",
+		Searchable = true,
+		Callback = function(Selected)
+			print(Selected)
+		end
+	})
 	
 	Window:Label("More")
 	Window:Page({
 		Text = "Settings",
 		Image = "rbxassetid://137945854328407",
+	})
+	Window:Button({Text = "Change Accent Color",
+		Callback = function()
+			Window:SetAccentColor(Color3.fromHSV(math.random(), 1, 1))
+		end
 	})
 end
 
