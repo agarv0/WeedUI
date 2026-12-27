@@ -179,6 +179,7 @@ function Weed:CreateWindow(Options)
 		Position = _Position,
 		Size = _Size,
 		Draggable = _Draggable,
+		Active = true,
 	})
 	insts.Window2 = inst("CanvasGroup", {Parent = insts.Window1,
 		BackgroundColor3 = Color3.fromRGB(20, 20, 20),
