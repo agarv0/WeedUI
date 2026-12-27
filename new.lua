@@ -178,6 +178,7 @@ function Weed:CreateWindow(Options)
 		BorderSizePixel = 0,
 		Position = _Position,
 		Size = _Size,
+		Draggable = _Draggable,
 	})
 	insts.Window2 = inst("CanvasGroup", {Parent = insts.Window1,
 		BackgroundColor3 = Color3.fromRGB(20, 20, 20),
@@ -1529,7 +1530,6 @@ inst("UIGradient", {Parent = _hue3,
 		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))}),
 	Rotation = 90,
 })]]
-
 
 
 
