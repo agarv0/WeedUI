@@ -1535,37 +1535,5 @@ inst("UIGradient", {Parent = _hue3,
 
 
 
-local a = Weed:CreateWindow({
-	Title = "WeedUI",
-	Version = "v1.0",
-	AccentColor = Color3.fromRGB(255, 0, 0),
-	
-	AlwaysOnTop = true,
-	Resizeable = true,
-	Draggable = true,
-	ShowCounter = true,
-})
-
-a:AddPage("1", {Text = "hi", Tooltip = "niggerfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"})
-a:AddPage("2", {Text = "hi"})
-a:AddPage("3", {Text = "hi"})
-a:AddPage("4", {Text = "hi"})
-a:AddToggle("5", {Text = "Toggle", Risky = true})
-a:AddButton("6", {Text = "Button"})
-a:AddLabel("Label",true)
-a:AddSlider("8", {Text = "Slider"})
-a:AddInput("9", {Text = "Input"})
-a:AddDropdown("10", {Text = "Dropdown", Values = {"Option1", "Option2", "Option3"}})
-a:AddColorPicker("11", {Text = "ColorPicker"})
-a:AddDivider("12", {Text = "Divider"})
-
-a.Options.Pages["1"]:AddPage("1.1", {Text = "b"})
-
-task.spawn(function()
-	while true do
-		task.wait(5)
-		a:SetAccentColor(Color3.new(math.random(), math.random(), math.random()))
-	end
-end)
 
 return Weed
